@@ -112,19 +112,32 @@
 
     <script type="text/javascript">
 
-       // DATA MODEL
+       // M - DATA MODEL
 
-       let initial_movies = [
-        { title: "Superlópez", director: "Javier Ruiz Caldera", thumbnail: "files/superlopez.png" },
-        { title: "Jurassic Park", director: "Steven Spielberg", thumbnail: "files/jurassicpark.png" },
-        { title: "Interstellar", director: "Christopher Nolan", thumbnail: "files/interstellar.png" }
+       let initial_movies = [ // Todo son cadenas de texto
+        { 
+            title: "Superlópez", 
+            director: "Javier Ruiz Caldera", 
+            thumbnail: "files/superlopez.png" 
+        },
+        { 
+            title: "Jurassic Park", 
+            director: "Steven Spielberg", 
+            thumbnail: "files/jurassicpark.png" 
+        },
+        { 
+            title: "Interstellar", 
+            director: "Christopher Nolan", 
+            thumbnail: "files/interstellar.png" 
+        }
     ];
 
+        // Almacenamiento persistente de películas en el navegador
+        localStorage.my_movies = localStorage.my_movies || JSON.stringify(initial_movies); // Convierto el array de películas a cadena JSON y lo almaceno en localStorage si no existe ya
 
-        localStorage.my_movies = localStorage.my_movies || JSON.stringify(initial_movies);
 
+        // V - VIEWS
 
-        // VIEWS
         const indexView = (movies) => {
             let i=0;
             let view = "";
@@ -296,7 +309,7 @@
 
         // Extra: Añado myKeywordsView
         const myKeywordsView = () => {
-            let my_keywords = JSON.parse(localStorage.my_keywords || "[]");
+            let my_keywords = JSON.parse(localStorage.my_keywords || "[]"); // Recupero las palabras clave del usuario desde localStorage, si no existen, devuelvo un array vacío
             let view = "<h2>Mis palabras clave</h2>";
             if (my_keywords.length === 0) {
                 view += "<p>No tienes palabras clave guardadas</p>";
@@ -322,7 +335,8 @@
 
         let searchResults = []; // Extra: Variable para almacenar los resultados de búsqueda 
 
-        // CONTROLLERS 
+        // C - CONTROLLERS 
+
         const indexContr = () => {
          let my_movies = JSON.parse(localStorage.my_movies);
          document.getElementById('main').innerHTML = indexView(my_movies);
@@ -337,7 +351,8 @@
         const newContr = () => {
          document.getElementById('main').innerHTML = newView();
         };
-
+        
+        // Controlador para crear una nueva película y añadirla a la lista de favoritas
         const createContr = () => {
          let my_movies = JSON.parse(localStorage.my_movies);
          let movie = {
@@ -552,16 +567,19 @@
 
         // Extra: Añado la función deleteKeyword para eliminar palabras clave de la lista del usuario
         const deleteKeyword = (i) => {
-            let my_keywords = JSON.parse(localStorage.my_keywords || "[]");
-            my_keywords.splice(i, 1);
-            localStorage.my_keywords = JSON.stringify(my_keywords);
-            document.getElementById('main').innerHTML = myKeywordsView();
+            if (confirm("¿Quieres eliminar esta palabra clave?")) {
+                let my_keywords = JSON.parse(localStorage.my_keywords || "[]");
+                my_keywords.splice(i, 1);
+                localStorage.my_keywords = JSON.stringify(my_keywords);
+                document.getElementById('main').innerHTML = myKeywordsView();
+            }
         };
 
 
-        // EVENT ROUTER
-        const matchEvent = (ev, sel) => ev.target.matches(sel);
-        const myId = (ev) => Number(ev.target.dataset.myId);
+        // EVENT ROUTER - Detecta el botón pulsado y llama al controlador correspondiente
+
+        const matchEvent = (ev, sel) => ev.target.matches(sel); // ev es el evento, sel es el selector CSS del botón pulsado
+        const myId = (ev) => Number(ev.target.dataset.myId); // Para distinguir entre los botones de cada película, uso el atributo data-my-id que contiene el índice de la película en el array my_movies
 
         document.addEventListener('click', ev => {
             if      (matchEvent(ev, '.index'))  indexContr  ();
